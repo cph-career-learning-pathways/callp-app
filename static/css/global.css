@@ -949,6 +949,47 @@ select {
     overflow: hidden;
 }
 
+.detail-sidebar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-sidebar-navigation[hidden] {
+    display: none;
+}
+
+.detail-sidebar-save {
+    border: none;
+    background: transparent;
+    color: var(--old-growth-green);
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color 0.15s ease;
+}
+
+.detail-sidebar-save.is-saved {
+    color: var(--chanterelle-gold);
+}
+
+.detail-sidebar-save:hover {
+    opacity: 0.8;
+}
+
+.detail-sidebar-save:focus-visible {
+    outline: 2px solid var(--sea-glass);
+    outline-offset: 3px;
+}
+
+.detail-sidebar-save:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
 .sidebar-right.is-open {
     transform: translateX(0);
 }
