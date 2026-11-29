@@ -620,6 +620,7 @@ function closeDetailSidebar() {
     detailRequestController?.abort();
     detailRequestController = null;
     currentDetailCollection = null;
+    currentDetailResource = null;
 
     detailSidebarOpen = false;
 
@@ -926,6 +927,7 @@ function renderCollectionDetails(collection) {
     }
 
     currentDetailCollection = collection;
+    currentDetailResource = null;
 
     detailContent.replaceChildren();
 

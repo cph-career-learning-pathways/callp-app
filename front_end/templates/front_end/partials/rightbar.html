@@ -66,6 +66,7 @@
             <span aria-hidden="true">&#8592;</span>
             Back to collection
         </button>
+        {% if user.is_authenticated %}
         <button
             id="detail-sidebar-save"
             class="detail-sidebar-save"
@@ -76,6 +77,7 @@
             title="Save resource">
             <span aria-hidden="true">☆</span>
         </button>
+        {% endif %}
     </div>
 
     <!-- Scrollable detail content -->

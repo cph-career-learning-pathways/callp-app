@@ -278,6 +278,7 @@ def collection_details(request, collection_id):
             "title": resource.resource_title,
             "description": resource.resource_snippet or "",
             "url": resource.resource_url,
+            "is_saved": resource.resource_id in saved_ids,
             "resource_type": resource.resource_type,
             "resource_format": resource.resource_format,
             "duration": resource.resource_duration,
