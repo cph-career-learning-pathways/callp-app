@@ -620,6 +620,7 @@ function closeDetailSidebar() {
     detailRequestController?.abort();
     detailRequestController = null;
     currentDetailCollection = null;
+    currentDetailResource = null;
 
     detailSidebarOpen = false;
 
@@ -666,6 +667,84 @@ function closeDetailSidebar() {
     }
 }
 
+
+/* ---------------------------------------------------------
+   Save Resource handler
+   --------------------------------------------------------- */
+
+const detailSaveButton = document.getElementById(
+    "detail-sidebar-save"
+);
+
+let currentDetailResource = null;
+
+function updateSaveButton(saved) {
+    if (!detailSaveButton) return;
+
+    detailSaveButton.classList.toggle("is-saved", saved);
+    detailSaveButton.setAttribute("aria-pressed", String(saved));
+    detailSaveButton.setAttribute(
+        "aria-label",
+        saved ? "Remove saved resource" : "Save resource"
+    );
+    detailSaveButton.title =
+        saved ? "Remove saved resource" : "Save resource";
+
+    detailSaveButton.querySelector("span").textContent =
+        saved ? "★" : "☆";
+}
+
+function getCsrfToken() {
+    const cookie = document.cookie
+        .split("; ")
+        .find(row => row.startsWith("csrftoken="));
+
+    return cookie
+        ? decodeURIComponent(cookie.split("=")[1])
+        : "";
+}
+
+detailSaveButton?.addEventListener("click", async () => {
+    if (!currentDetailResource) return;
+
+    const resource = currentDetailResource;
+    detailSaveButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            detailSaveButton.dataset.apiUrl,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCsrfToken()
+                },
+                body: JSON.stringify({
+                    action: "toggle_save",
+                    resource_id: resource.id
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to update saved resource.");
+        }
+
+        const result = await response.json();
+
+        resource.is_saved = result.saved;
+
+        if (currentDetailResource === resource) {
+            updateSaveButton(result.saved);
+        }
+
+    } catch (error) {
+        console.error("Save resource failed:", error);
+    } finally {
+        detailSaveButton.disabled = false;
+    }
+});
 
 /* ---------------------------------------------------------
    Collection card click handlers
@@ -848,6 +927,7 @@ function renderCollectionDetails(collection) {
     }
 
     currentDetailCollection = collection;
+    currentDetailResource = null;
 
     detailContent.replaceChildren();
 
@@ -979,6 +1059,8 @@ function renderResourceDetails(resource) {
     detailTitle.textContent = resource.title;
 
     detailNavigation.hidden = false;
+    currentDetailResource = resource;
+    updateSaveButton(Boolean(resource.is_saved));
 
     const container = createDetailElement(
         "div",

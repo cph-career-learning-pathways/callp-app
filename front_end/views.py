@@ -9,7 +9,10 @@ from .models import (
     CareerResource,
     CuratedCollection,
     CollectionResources,
+    Account,
 )
+
+from student_dashboard.models import SavedResource
 
 from .view_helper import (
     LAST_COLLECTION_SEARCH,
@@ -232,6 +235,20 @@ def collection_details(request, collection_id):
         .order_by("sort_order", "resource_id")
     )
 
+    saved_ids = set()
+
+    if request.user.is_authenticated:
+        account = Account.objects.filter(
+            auth_user=request.user
+        ).first()
+
+        if account:
+            saved_ids = set(
+                SavedResource.objects.filter(
+                    account=account
+                ).values_list("resource_id", flat=True)
+            )
+
     resources = []
 
     for association in collection_resources:
@@ -261,6 +278,7 @@ def collection_details(request, collection_id):
             "title": resource.resource_title,
             "description": resource.resource_snippet or "",
             "url": resource.resource_url,
+            "is_saved": resource.resource_id in saved_ids,
             "resource_type": resource.resource_type,
             "resource_format": resource.resource_format,
             "duration": resource.resource_duration,
