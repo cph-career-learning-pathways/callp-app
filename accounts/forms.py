@@ -30,3 +30,33 @@ class UserRegistrationForm(UserCreationForm):
             )
 
         return email
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(
+                "An account with this username already exists."
+            )
+
+        return username
+
+    def clean_first_name(self):
+        first_name = self.cleaned_data['first_name']
+
+        if not first_name.isalpha():
+            raise forms.ValidationError(
+                "First name should only contain letters."
+            )
+
+        return first_name
+
+    def clean_last_name(self):
+        last_name = self.cleaned_data['last_name']
+
+        if not last_name.isalpha():
+            raise forms.ValidationError(
+                "Last name should only contain letters."
+            )
+
+        return last_name
