@@ -17,6 +17,10 @@ from .models import (
     UserGamification, UserPathway, UserResourceProgress, XPTransaction,
 )
 
+from front_end.services.resource_visits import (
+    record_resource_visit,
+)
+
 
 def _account(request):
     return get_object_or_404(Account, auth_user=request.user)
@@ -207,10 +211,24 @@ def dashboard_student_api(request):
         return JsonResponse({"saved": saved})
 
     if action == "visit":
-        resource = get_object_or_404(CareerResource, resource_id=payload.get("resource_id"), is_active="Y")
-        ResourceVisit.objects.create(account=account, resource=resource)
-        UserResourceProgress.objects.get_or_create(account=account, resource=resource)
-        LearningDay.objects.get_or_create(account=account, activity_date=timezone.localdate())
+        resource = get_object_or_404(
+            CareerResource, 
+            resource_id=payload.get("resource_id"), 
+            is_active="Y"
+        )
+
+        record_resource_visit(account, resource)
+
+        UserResourceProgress.objects.get_or_create(
+            account=account,
+            resource=resource
+        )
+
+        LearningDay.objects.get_or_create(
+            account=account, 
+            activity_date=timezone.localdate()
+        )
+
         return JsonResponse({"ok": True})
 
     if action == "increment_progress":
