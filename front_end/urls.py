@@ -18,4 +18,11 @@ urlpatterns = [
         views.collection_details,
         name="collection_details"
     ),
+
+    # Issue 59 : viewed resource bug
+    path(
+        "resources/visit/",
+        views.record_resource_visit_api,
+        name="record_resource_visit",
+    ),
 ]

@@ -25,6 +25,15 @@ from .view_helper import (
     build_search_context,
 )
 
+# imports created as part of issue 59 - viewed resources not appearing in dashboard
+
+import json
+
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+
+from .services.resource_visits import record_resource_visit
+
 logger = logging.getLogger(__name__)
 
 # Create your views here.
@@ -313,3 +322,35 @@ def resource_query(request):
     resources = CareerResource.objects.all()[:50]
     return render(request, "front_end/resource_query.html", {"resources": resources})
 
+@login_required
+@require_POST
+def record_resource_visit_api(request):
+    try:
+        payload = json.loads(request.body)
+
+        if not isinstance(payload, dict):
+            return JsonResponse(
+                {"error": "Expected a JSON object."},
+                status=400
+            )
+
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse(
+            {"error": "Invalid JSON."},
+            status=400
+        )
+
+    account = get_object_or_404(
+        Account,
+        auth_user=request.user
+    )
+
+    resource = get_object_or_404(
+        CareerResource,
+        resource_id=payload.get("resource_id"),
+        is_active="Y"
+    )
+
+    record_resource_visit(account, resource)
+
+    return JsonResponse({"ok": True})

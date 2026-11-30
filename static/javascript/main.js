@@ -1152,6 +1152,9 @@ function renderResourceDetails(resource) {
                 link.href = url.href;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
+                link.addEventListener("click", () => {
+                    recordResourceVisit(resource.id);
+                });
 
                 container.appendChild(link);
             }
@@ -1285,5 +1288,38 @@ if (accountDropdown) {
             accountDropdown.open = false;
             accountDropdown.querySelector("summary")?.focus();
         }
+    });
+}
+
+function recordResourceVisit(resourceId) {
+    if (!resourceId) return;
+
+    const sidebar = document.getElementById(
+        "detail-sidebar"
+    );
+
+    const apiUrl = sidebar?.dataset.visitUrl;
+    if (!apiUrl) return;
+
+    fetch(apiUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken()
+        },
+        body: JSON.stringify({
+            resource_id: resourceId
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(
+                `Visit tracking failed: ${response.status}`
+            );
+        }
+    })
+    .catch(error => {
+        console.error("Resource visit:", error);
     });
 }
