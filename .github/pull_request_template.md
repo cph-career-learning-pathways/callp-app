@@ -1,6 +1,6 @@
 ## Related Issue Number
 
-Resolves # <insert issue number>
+Resolves #<insert issue number>
 
 ## Summary
 
