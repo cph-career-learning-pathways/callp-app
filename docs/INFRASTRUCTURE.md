@@ -25,14 +25,13 @@ The public development domain is registered and managed through Porkbun.
                             │ HTTPS
                             ▼
                         callp.dev
-                     www.callp.dev
                             │
                             ▼
                        Porkbun DNS
                             │
                             ▼
                  Elastic Beanstalk
-                   CaLLP-Dev-env
+                   CaLLP-Dev-Recovery-env
                             │
                             ▼
                       EC2 Instance
@@ -59,11 +58,13 @@ environment must not terminate the RDS database or its stored application data.
 
 ## 2. Development Environment
 
-The current AWS environment is the CaLLP development environment.
+The following is the documented AWS deployment baseline (see the AWS Deployment
+Guide). Live resource names, platform versions, DNS and grants must be verified
+before infrastructure changes.
 
 ```text
 Environment
-├── Elastic Beanstalk: CaLLP-Dev-env
+├── Elastic Beanstalk: CaLLP-Dev-Recovery-env
 ├── Environment type: Single instance
 ├── AWS Region: us-west-2
 ├── Platform: Python 3.14 / Amazon Linux 2023
@@ -93,28 +94,14 @@ callp.dev
 The domain is registered through Porkbun, which also provides authoritative DNS
 for the domain.
 
-The following DNS relationships are configured:
+The public domain resolves to the Elastic Beanstalk environment through Porkbun
+DNS. The deployment guide documents the recovery environment and DNS validation.
+Use the current environment CNAME as the DNS destination; do not point the domain
+permanently at an individual EC2 instance IP address.
 
-```text
-callp.dev
-    │
-    │ ALIAS
-    ▼
-CaLLP-Dev-env.eba-hpqjwwfm.us-west-2.elasticbeanstalk.com
-
-
-www.callp.dev
-    │
-    │ CNAME
-    ▼
-CaLLP-Dev-env.eba-hpqjwwfm.us-west-2.elasticbeanstalk.com
-```
-
-The Elastic Beanstalk hostname is the infrastructure destination. Users access
-the application through `callp.dev` or `www.callp.dev`.
-
-The domain must not be pointed directly at the current EC2 instance's IP
-address because Elastic Beanstalk may replace that instance.
+The current repository HTTPS automation targets `callp.dev` only. Historical
+`www.callp.dev` DNS and certificate coverage are not established by the current
+configuration.
 
 ### `.dev` HTTPS Requirement
 
@@ -131,7 +118,7 @@ Elastic Beanstalk manages the application hosting environment.
 
 ```text
 Elastic Beanstalk
-└── CaLLP-Dev-env
+└── CaLLP-Dev-Recovery-env
     ├── Python platform
     ├── Amazon Linux 2023
     ├── EC2 instance
@@ -153,120 +140,68 @@ permanent infrastructure.
 
 ## 5. HTTPS and nginx
 
-HTTPS currently terminates directly on the Elastic Beanstalk EC2 instance.
-
-The development environment does not currently use an Application Load
-Balancer.
+HTTPS terminates directly on the single Elastic Beanstalk EC2 instance.
 
 ```text
 Internet
-   │
-   ├── HTTP :80
-   │       │
-   │       └── 301 redirect to HTTPS
-   │
-   └── HTTPS :443
-           │
-           ▼
-         nginx
-           │
-           ▼
-     Django application
+   ├── HTTP :80 → nginx / ACME HTTP-01 challenge
+   └── HTTPS :443 → nginx → Gunicorn :8000 → Django
+                         └── /static/ → collected static files
 ```
 
 ### Certificate
 
-TLS certificates are currently provided by Let's Encrypt using Certbot.
-
-The certificate covers:
-
-```text
-callp.dev
-www.callp.dev
-```
-
-The current certificate is stored on the EC2 instance using the standard
-Certbot paths:
+Let's Encrypt certificates are obtained using Certbot with the HTTP-01 webroot
+challenge. The current bootstrap targets `callp.dev` and uses:
 
 ```text
 /etc/letsencrypt/live/callp.dev/fullchain.pem
 /etc/letsencrypt/live/callp.dev/privkey.pem
+/var/www/callp-acme
 ```
 
 Certificate files and private keys must never be committed to the repository.
 
 ### nginx HTTPS Configuration
 
-The verified HTTPS server configuration uses the existing Elastic Beanstalk
-application proxy configuration:
-
-```text
-/etc/nginx/conf.d/elasticbeanstalk/00_application.conf
-```
-
-The HTTPS server listens on TCP port 443 and proxies application requests
-through this existing Beanstalk configuration.
-
-The Beanstalk `healthd.conf` file is not duplicated into the HTTPS server.
+`.platform/templates/20_callp_https.conf` defines the HTTPS listener, TLS 1.2/1.3,
+proxy headers and static-file alias. It proxies to Gunicorn on `127.0.0.1:8000`.
+The repository configures a 90-second Gunicorn timeout and 100-second nginx
+proxy read/send timeouts in the Beanstalk nginx configuration for discovery.
+The HTTPS template does not itself specify these timeout directives.
 
 ### HTTP Redirect
 
-Requests for:
-
-```text
-http://callp.dev
-http://www.callp.dev
-```
-
-are redirected with HTTP 301 responses to their corresponding HTTPS URLs.
-
-The Elastic Beanstalk default HTTP server remains available as the nginx
-default server. A separate named server handles redirects for the CaLLP domain.
+The current repository does not establish a universal HTTP-to-HTTPS redirect.
+HTTP must remain available for ACME challenges; `.dev` browsers require HTTPS.
+Do not assume the historical redirect or `www` behavior without live validation.
 
 ### Current Persistence Status
 
-The HTTPS configuration has been successfully validated on the current EC2
-instance.
-
-The following behavior has been verified:
-
-```text
-http://callp.dev
-    → 301 → https://callp.dev
-    → 200 OK
-
-http://www.callp.dev
-    → 301 → https://www.callp.dev
-    → 200 OK
-```
-
-However, the current Certbot installation, certificate state, and custom nginx
-configuration were initially established manually on the current EC2 instance.
-
-They must therefore be automated through Elastic Beanstalk deployment
-configuration before HTTPS can be considered resilient to instance
-replacement.
-
-The planned repository location for this automation is:
-
 ```text
 .platform/
-└── hooks/
-    └── postdeploy/
-        └── 01_configure_https.sh
+├── hooks/prebuild/10_install_certbot.sh
+├── hooks/postdeploy/20_install_https_services.sh
+├── confighooks/postdeploy/20_restore_https.sh
+├── scripts/bootstrap_https.sh
+├── templates/20_callp_https.conf
+├── nginx/conf.d/elasticbeanstalk/10_acme_challenge.conf
+└── systemd/
+    ├── callp-https-bootstrap.service
+    ├── callp-https-bootstrap.timer
+    ├── callp-certbot-renew.service
+    └── callp-certbot-renew.timer
 ```
 
-The deployment automation should:
+Deployment installs Certbot and the bootstrap/renewal services. Bootstrap checks
+DNS and challenge reachability before requesting a certificate, reuses valid
+certificates, validates nginx and verifies the served certificate before enabling
+renewal. The bootstrap timer retries failed setup; renewal checks run twice daily.
+Configuration deployments invoke the bootstrap service again.
 
-1. Ensure Certbot and its nginx integration are available.
-2. Determine whether the required certificate already exists.
-3. Obtain a certificate when necessary.
-4. Avoid unnecessarily requesting a new certificate on every deployment.
-5. Configure the HTTPS nginx server.
-6. Configure the HTTP-to-HTTPS redirect.
-7. Validate nginx configuration before reloading it.
-8. Preserve Certbot certificate renewal.
-9. Recover correctly when Elastic Beanstalk creates a replacement instance.
+Complete environment recreation was verified with the sample application on
+October 15, 2026. The deployment guide records successful Django deployment on
+November 28, 2026, but not complete recreation with the current Django bundle.
 
 ---
 
@@ -303,11 +238,12 @@ MySQL port:          3306
 Network access between application components is controlled using AWS security
 groups.
 
-### Elastic Beanstalk EC2 Security Group
+### Persistent Application and Elastic Beanstalk Security Groups
 
 ```text
-Security Group:
-sg-08c470728edcd66dc
+Persistent application security group (saved baseline):
+callp-dev-app-sg
+sg-09bd8bca31993f340
 ```
 
 Public application traffic currently includes:
@@ -317,9 +253,10 @@ HTTP     TCP 80
 HTTPS    TCP 443
 ```
 
-SSH access used for EC2 Instance Connect is restricted using the AWS-managed
-EC2 Instance Connect prefix list rather than exposing SSH broadly to the
-internet.
+The saved baseline attaches a persistent application security group.
+`.ebextensions/10_web_security.config` adds HTTPS and restricted EC2 Instance
+Connect ingress to the EB-managed security group (SSH CIDR 18.237.140.160/29).
+Verify actual security group rules and RDS ingress before changing them.
 
 ### RDS Security Group
 
@@ -329,14 +266,16 @@ callp-dev-rds-sg
 sg-003de1d1c5fab41e8
 ```
 
-The RDS security group permits MySQL traffic on TCP port 3306 from the Elastic
-Beanstalk EC2 security group.
+The intended RDS ingress permits MySQL traffic on TCP port 3306 from the
+persistent application security group attached to the Elastic Beanstalk EC2
+instance. Confirm the live ingress source before environment recreation.
 
 Conceptually:
 
 ```text
 Elastic Beanstalk EC2
-sg-08c470728edcd66dc
+Persistent application security group
+sg-09bd8bca31993f340
         │
         │ TCP 3306
         ▼
@@ -492,144 +431,72 @@ documentation.
 
 ## 10. Database Connection Configuration
 
-The deployed Django application receives database connection information
-through Elastic Beanstalk environment configuration.
+Django reads database configuration from environment variables in `config/settings.py`.
+The deployed application uses the RDS account; local development uses the same
+variable names with Docker MySQL credentials.
 
 ```text
-RDS_DB_NAME
-    → callp_dev_db
-
-RDS_HOSTNAME
-    → RDS endpoint
-
-RDS_PORT
-    → 3306
-
-RDS_USERNAME
-    → callp_web_app
-
-RDS_PASSWORD
-    → AWS Systems Manager Parameter Store
+RDS_DB_NAME  → callp_dev_db (AWS) / callp_local_db (local)
+RDS_HOSTNAME → RDS endpoint (AWS) / 127.0.0.1 (local)
+RDS_PORT     → 3306
+RDS_USERNAME → callp_web_app (AWS) / callp_dev (local)
+RDS_PASSWORD → environment-provided password
 ```
-
-The database password must not be committed to Git or stored in application
-source code.
 
 ---
 
 ## 11. Parameter Store and Secrets
 
-The `callp_web_app` database password is stored as an AWS Systems Manager
-Parameter Store `SecureString`.
+The repository copy of `callp-dev-ssm-baseline_v1` references the following SSM
+parameters through Elastic Beanstalk environment secrets:
 
 ```text
-Parameter:
-/callp/dev/rds/password
+DJANGO_SECRET_KEY    /callp/dev/django/secret_key
+RDS_DB_NAME          /callp/dev/rds/db_name
+RDS_HOSTNAME         /callp/dev/rds/host
+RDS_PORT             /callp/dev/rds/port
+RDS_USERNAME         /callp/dev/rds/username
+RDS_PASSWORD         /callp/dev/rds/password
+BRAVE_SEARCH_API_KEY /callp/dev/brave/api-key
 ```
 
-The parameter is encrypted and is referenced by Elastic Beanstalk rather than
-placing the password directly into source control.
-
-The credential path is:
-
-```text
-AWS Systems Manager Parameter Store
-        │
-        │ /callp/dev/rds/password
-        ▼
-Elastic Beanstalk environment
-        │
-        │ RDS_PASSWORD
-        ▼
-Django
-        │
-        │ callp_web_app
-        ▼
-Amazon RDS
-```
-
-The parameter ARN is:
-
-```text
-arn:aws:ssm:us-west-2:919551760563:parameter/callp/dev/rds/password
-```
-
-The secret value itself must never appear in project documentation.
+The database password is documented as a SecureString. The saved configuration
+references parameters but does not create them. Verify the live saved configuration
+and permissions, especially the Brave key, before recreation. Django reads the
+resolved environment values; DEBUG defaults to false and must remain disabled
+in the deployed environment.
 
 ---
 
 ## 12. IAM
 
-The Elastic Beanstalk EC2 instances use the role:
-
-```text
-aws-elasticbeanstalk-ec2-role
-```
-
-A narrowly scoped inline policy allows this role to retrieve only the
-application database password parameter.
-
-```text
-Policy:
-CallpDevRdsPasswordAccess
-
-Allowed action:
-ssm:GetParameter
-
-Allowed resource:
-/callp/dev/rds/password
-```
-
-Conceptually:
-
-```text
-aws-elasticbeanstalk-ec2-role
-        │
-        │ ssm:GetParameter
-        ▼
-/callp/dev/rds/password
-```
-
-The application role should not receive broad access to unrelated Parameter
-Store values.
+The saved baseline specifies the EC2 instance profile
+`aws-elasticbeanstalk-ec2-role`. It requires permission to retrieve the referenced
+SSM parameters and decrypt encrypted values where applicable. The original
+`CallpDevRdsPasswordAccess` policy covered the database password; current effective
+permissions must be checked against all seven references. Do not grant broad
+access to unrelated parameters.
 
 ---
 
 ## 13. Django Deployment Architecture
 
-The target Django repository structure uses the repository root as the
-deployment root.
+The repository root is the deployment root. See [Architecture](ARCHITECTURE.md)
+for the complete application tree.
 
 ```text
-callp-app/
-├── manage.py
-├── requirements.txt
-├── Procfile
-├── .platform/
-├── config/
-├── landing/
-└── resource_discovery/
+Procfile
+└── web: gunicorn --bind 127.0.0.1:8000 --timeout 90 config.wsgi:application
 ```
 
-The Django project configuration package is:
+Elastic Beanstalk installs `requirements.txt`; `.ebextensions/collectstatic.config`
+runs `python manage.py collectstatic --noinput`, and static files are served by
+nginx. Django uses PyMySQL and the existing MySQL schema. Django-owned tables
+require migrations; unmanaged CaLLP tables are maintained through SQL scripts.
 
-```text
-config/
-```
-
-This avoids the duplicated project-directory naming used by the original
-prototype.
-
-The expected WSGI application entry point is:
-
-```text
-config.wsgi:application
-```
-
-The `Procfile` will define the web process used by Elastic Beanstalk.
-
-Application-specific deployment configuration will be finalized during the
-prototype migration.
+Web discovery additionally makes outbound HTTPS requests to Brave Search and
+candidate publisher pages. The application uses `BRAVE_SEARCH_API_KEY` from its
+environment.
 
 ---
 
@@ -642,6 +509,7 @@ lifecycles.
 Persistent
 ├── RDS database
 ├── database data
+├── persistent application security group
 ├── Parameter Store secrets
 ├── Porkbun domain
 └── DNS configuration
@@ -663,110 +531,65 @@ configuration.
 
 ## 15. Repository Infrastructure Configuration
 
-Infrastructure-related files that belong in source control are expected to
-include:
-
 ```text
 callp-app/
 ├── Procfile
-│   └── Elastic Beanstalk web process configuration
-│
 ├── .platform/
-│   └── Elastic Beanstalk platform hooks and nginx/HTTPS automation
-│
+├── .ebextensions/
+├── infrastructure/elasticbeanstalk/
+│   └── callp-dev-ssm-baseline_v1.cfg.yml
 ├── .env.example
-│   └── documents expected environment variables without secret values
-│
-└── docs/
-    ├── INFRASTRUCTURE.md
-    ├── AWS_ACCESS_GUIDE.md
-    └── DATABASE_SETUP.md
+├── compose.yaml
+└── docker/mysql/
 ```
 
-The following must not be committed:
+The saved configuration preserves environment settings, not external AWS
+resources. Local Docker MySQL uses a persistent `mysql_data` volume and binds
+port 3306 to loopback. The initialization script loads schema, triggers,
+reserved accounts, population and views on first initialization.
 
-```text
-.env
-database passwords
-AWS credentials
-TLS private keys
-Let's Encrypt certificate files
-database dumps containing application data
-local Elastic Beanstalk CLI state
-```
+Never commit `.env`, credentials, TLS private keys, certificate files, or database
+dumps containing application data.
 
 ---
 
 ## 16. Related Documentation
 
-```text
-docs/
-├── ARCHITECTURE.md
-│   └── repository and software architecture
-│
-├── INFRASTRUCTURE.md
-│   └── AWS, networking, deployment, domain, HTTPS, database, IAM,
-│       and infrastructure lifecycle
-│
-├── AWS_ACCESS_GUIDE.md
-│   └── developer procedures for accessing AWS resources
-│
-├── DATABASE_SETUP.md
-│   └── database initialization, population, users, and connectivity
-│
-├── SE - Software Requirements Specification.pdf
-│   └── formal software requirements
-│
-└── git-workflow.md
-    └── team Git and branching workflow
-```
+- [Architecture](ARCHITECTURE.md)
+- [AWS Deployment Guide](guides/CaLLP%20AWS%20Deployment%20Guide.pdf)
+- [AWS Application Version Quick Update Guide](guides/CaLLP%20AWS%20Application%20Version%20Quick%20Update%20Guide.pdf)
+- [Development Database Access](guides/CaLLP%20Development%20Database%20Access.pdf)
+- [Database SQL File Management](guides/CaLLP%20Database%20SQL%20File%20Management.pdf)
+- [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
+- [Git Workflow](guides/git-workflow.md)
+- [Documentation index](../README.md#documentation)
 
 ---
 
 ## 17. Current Infrastructure Status
 
-The following infrastructure has been established and verified:
-
 ```text
-✓ callp.dev registered through Porkbun
-✓ callp.dev DNS points to Elastic Beanstalk
-✓ www.callp.dev DNS points to Elastic Beanstalk
-✓ Elastic Beanstalk and RDS share the same VPC
-✓ RDS is not publicly accessible
-✓ Beanstalk security group is authorized to reach RDS on TCP 3306
-✓ callp_web_app database account created and tested
-✓ Database password stored as an SSM SecureString
-✓ Beanstalk EC2 role authorized to retrieve the password parameter
-✓ Beanstalk environment successfully resolves the Parameter Store secret
-✓ TCP 443 enabled for the web application
-✓ Let's Encrypt certificate issued for callp.dev and www.callp.dev
-✓ nginx successfully serves both domains over HTTPS
-✓ HTTP requests redirect to HTTPS
+✓ Django deployment and RDS connectivity documented
+✓ HTTPS bootstrap and renewal automation present in repository
+✓ Gunicorn process and static-file configuration present
+✓ Saved EB configuration and SSM references present
+✓ Local Docker/MySQL initialization present
+✓ Sample-application environment recreation previously verified
 ```
 
-The following infrastructure work remains:
+Remaining verification:
 
 ```text
-○ Move the verified Certbot/nginx configuration into persistent
-  Elastic Beanstalk deployment automation
-
-○ Complete the Django migration into the callp-app repository
-
-○ Configure Django for RDS environment variables
-
-○ Configure the production-style Django security settings required by
-  callp.dev
-
-○ Configure the final Procfile / WSGI process
-
-○ Configure static-file collection and serving
-
-○ Validate Django migrations against the existing populated RDS schema
-
-○ Perform the first Django deployment to CaLLP-Dev-env
-
-○ Validate the complete browser → Django → RDS path
+○ Confirm current live environment, DNS, security groups and IAM permissions
+○ Confirm all required SSM references in the live saved configuration
+○ Validate complete environment recreation with the current Django application
+○ Validate restored SQL scripts against current application and RDS schema
+○ Verify HTTP redirect, www coverage and effective HTTPS proxy timeouts if needed
 ```
+
+Repository evidence does not establish current live AWS state. Historical
+resource identifiers and account grants above are retained as documented
+references, not newly verified observations.
 
 ---
 

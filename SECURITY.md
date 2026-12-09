@@ -46,3 +46,14 @@ Contributors should:
 - Avoid disabling repository security protections without team approval.
 - Follow least-privilege principles when working with accounts, APIs, and application permissions.
 - Avoid using real user data for development or testing.
+
+## Related Documentation
+
+- [Infrastructure](docs/INFRASTRUCTURE.md) — AWS credentials, IAM, networking and HTTPS.
+- [Development Database Access](docs/guides/CaLLP%20Development%20Database%20Access.pdf) — authorized database access.
+- [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf) — local configuration and testing.
+- [Contributing](CONTRIBUTING.md) — contribution and review workflow.
+
+Use `.env.example` as a template only. Keep `DJANGO_SECRET_KEY`,
+`BRAVE_SEARCH_API_KEY`, and database passwords out of Git. Keep DEBUG disabled
+in deployed environments and use local sample data for routine testing.

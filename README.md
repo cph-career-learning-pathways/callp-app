@@ -4,7 +4,7 @@ CaLLP is a web application designed to connect students and alumni with
 external learning resources that support career development and lifelong
 learning goals.
 
-The application is being developed using Django and is deployed through AWS
+The application is implemented using Django and is deployed through AWS
 Elastic Beanstalk with an Amazon RDS MySQL database.
 
 ## Development Site
@@ -15,25 +15,25 @@ The CaLLP development environment is available at:
 
 The development site uses HTTPS and is hosted through AWS Elastic Beanstalk.
 
-> The development environment is actively under construction and may change
-> as functionality is migrated from the original prototype.
+> The development environment is maintained separately from local development databases.
 
 ## Technology Overview
 
-CaLLP currently uses or is being migrated toward the following technology
-stack:
+CaLLP uses the following technology stack:
 
 ```text
 Application
 ├── Python
-├── Django
-└── MySQL
+├── Django 6.1.3
+├── MySQL / PyMySQL
+└── Brave Search API
 
 Infrastructure
 ├── AWS Elastic Beanstalk
 ├── Amazon EC2
 ├── Amazon RDS
 ├── AWS Systems Manager Parameter Store
+├── Gunicorn
 └── nginx
 
 Domain / HTTPS
@@ -43,6 +43,7 @@ Domain / HTTPS
 └── Certbot
 
 Development
+├── Docker Compose
 ├── Git
 └── GitHub
 ```
@@ -54,27 +55,31 @@ The working Django application uses the repository root as its deployment root.
 ```text
 callp-app/
 ├── .github/
-├── docs/
+├── .ebextensions/
 ├── .platform/
+├── docs/
+├── infrastructure/
 ├── config/
-├── landing/
+├── accounts/
+├── career_interests/
+├── FooterPages/
+├── front_end/
 ├── resource_discovery/
-│
+├── student_dashboard/
+├── static/
+├── docker/
+├── compose.yaml
 ├── manage.py
 ├── requirements.txt
 ├── .env.example
 ├── Procfile
-│
+├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 └── SECURITY.md
 ```
-
-The repository is currently being migrated from the original prototype.
-Some directories and deployment files shown above may not yet exist on all
-branches.
 
 See [Architecture](docs/ARCHITECTURE.md) for the detailed repository structure
 and component responsibilities.
@@ -93,17 +98,16 @@ Project documentation is maintained in [`docs/`](docs/).
   AWS infrastructure, Elastic Beanstalk, RDS, networking, security groups,
   IAM, Parameter Store, domain/DNS, HTTPS, and infrastructure lifecycle.
 
-- [AWS Access Guide](docs/AWS_ACCESS_GUIDE.md) -- **Pending Creation** 
-  Procedures for developers to access AWS, CloudShell, VPC resources,
-  Elastic Beanstalk, and RDS.
-
-- [Database Setup](docs/DATABASE_SETUP.md) -- **Pending Creation** 
-  RDS database initialization, schema and data loading, database accounts,
-  and application database connectivity.
+- [AWS Deployment Guide](docs/guides/CaLLP%20AWS%20Deployment%20Guide.pdf)
+- [AWS Application Version Quick Update Guide](docs/guides/CaLLP%20AWS%20Application%20Version%20Quick%20Update%20Guide.pdf)
+- [Development Database Access](docs/guides/CaLLP%20Development%20Database%20Access.pdf)
+- [Database SQL File Management](docs/guides/CaLLP%20Database%20SQL%20File%20Management.pdf)
+- [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
+- [Programmer Manual](docs/guides/SE%20-%20Programmer%20Manual.pdf)
 
 ### Development Process
 
-- [Git Workflow](docs/git-workflow.md)  
+- [Git Workflow](docs/guides/git-workflow.md)
   Team branching, Git, and contribution workflow.
 
 - [Contributing](CONTRIBUTING.md)  
@@ -112,10 +116,15 @@ Project documentation is maintained in [`docs/`](docs/).
 - [Security Policy](SECURITY.md)  
   Security practices and vulnerability reporting information.
 
-### Requirements
+### Requirements, Design, and Testing
 
 - [Software Requirements Specification](docs/SE%20-%20Software%20Requirements%20Specification.pdf)  
   Formal CaLLP software requirements specification.
+
+- [Software Design Specification](docs/SE%20-%20Software%20Design%20Specification.pdf)
+- [Test Plan](docs/SE%20-%20Test%20Plan.pdf)
+- [User Manual](docs/guides/SE%20-%20User%20Manual.pdf)
+- [Coding Standards](docs/guides/CaLLP%20Coding%20Standards.pdf)
 
 ## Development Architecture
 
@@ -153,26 +162,18 @@ For the complete deployment and infrastructure design, see
 
 ## Local Development
 
-Detailed local development instructions will be updated as the original
-prototype is migrated into this repository.
+Local development uses Docker Compose for MySQL and a host Python virtual
+environment for Django. The repository root contains `manage.py`, `compose.yaml`,
+`requirements.txt`, and `.env.example`.
 
-The target Django project structure uses:
+Copy `.env.example` to a local `.env` and configure local credentials. The
+MySQL container initializes the CaLLP schema and sample data from
+`docker/mysql/init/` on first initialization. Django migrations initialize
+Django-managed tables separately.
 
-```text
-config/
-```
-
-as the project-wide Django configuration package, with `manage.py` located at
-the repository root.
-
-Local credentials and environment-specific values must not be committed to
-Git. Required environment variables should be documented in:
-
-```text
-.env.example
-```
-
-Developers should use their own local `.env` file where appropriate.
+Follow the [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf) for setup and testing.
+Do not commit local credentials or use the shared AWS database for routine
+local tests.
 
 ## Database
 
@@ -185,25 +186,23 @@ application account.
 Database passwords and other credentials must never be committed to the
 repository.
 
-For database setup and initialization procedures, see
-[Database Setup](docs/DATABASE_SETUP.md).
+For database setup and initialization procedures, see [Database SQL File Management](docs/guides/CaLLP%20Database%20SQL%20File%20Management.pdf).
 
-For AWS connectivity and developer access procedures, see
-[AWS Access Guide](docs/AWS_ACCESS_GUIDE.md).
+For AWS connectivity and developer access procedures, see [Development Database Access](docs/guides/CaLLP%20Development%20Database%20Access.pdf).
 
 ## Contributing
 
 Before beginning development work, review:
 
 1. [Contributing Guidelines](CONTRIBUTING.md)
-2. [Git Workflow](docs/git-workflow.md)
+2. [Git Workflow](docs/guides/git-workflow.md)
 3. [Architecture](docs/ARCHITECTURE.md)
 
 Infrastructure or database work should also reference:
 
 - [Infrastructure](docs/INFRASTRUCTURE.md)
-- [AWS Access Guide](docs/AWS_ACCESS_GUIDE.md)  -- **Pending Creation** 
-- [Database Setup](docs/DATABASE_SETUP.md)  -- **Pending Creation** 
+- [Development Database Access](docs/guides/CaLLP%20Development%20Database%20Access.pdf)
+- [Database SQL File Management](docs/guides/CaLLP%20Database%20SQL%20File%20Management.pdf)
 
 Please use the appropriate GitHub issue template when creating bugs, features,
 research items, or development tasks.

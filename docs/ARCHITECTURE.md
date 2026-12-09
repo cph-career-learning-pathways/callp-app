@@ -11,45 +11,25 @@ supporting the application.
 ```text
 callp-app/
 ├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug.md
-│   │   ├── feature.md
-│   │   ├── research.md
-│   │   └── task.md
-│   └── pull_request_template.md
-│
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── INFRASTRUCTURE.md
-│   ├── AWS_ACCESS_GUIDE.md
-│   ├── DATABASE_SETUP.md
-│   ├── SE - Software Requirements Specification.pdf
-│   └── git-workflow.md
-│
+├── .ebextensions/
 ├── .platform/
-│   └── hooks/
-│       └── postdeploy/
-│           └── 01_configure_https.sh
-│
+├── docs/
+├── infrastructure/
 ├── config/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   └── wsgi.py
-│
-├── frontend/
-│   ├── account_page/
-│   ├── search_page/
-│   └── landing/
-│
+├── accounts/
+├── career_interests/
+├── FooterPages/
+├── front_end/
 ├── resource_discovery/
-│
+├── student_dashboard/
+├── static/
+├── docker/
+├── compose.yaml
 ├── manage.py
 ├── requirements.txt
 ├── .env.example
 ├── Procfile
-│
+├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -57,9 +37,7 @@ callp-app/
 └── SECURITY.md
 ```
 
-> This tree represents the target repository architecture during migration
-> from the original prototype. Some application and deployment files may not
-> yet exist on all branches.
+The repository root is the Django and Elastic Beanstalk deployment root.
 
 ---
 
@@ -107,44 +85,50 @@ Project documentation, technical references, and developer guides.
 ```text
 docs/
 ├── ARCHITECTURE.md
-│   └── repository structure and software architecture
-│
 ├── INFRASTRUCTURE.md
-│   └── AWS deployment topology, networking, security, domain,
-│       HTTPS, RDS, IAM, and environment lifecycle
-│
-├── AWS_ACCESS_GUIDE.md
-│   └── developer access to AWS, CloudShell, VPC resources,
-│       RDS, and Elastic Beanstalk
-│
-├── DATABASE_SETUP.md
-│   └── database initialization, schema/data loading,
-│       application database user, and Django connectivity
-│
 ├── SE - Software Requirements Specification.pdf
-│   └── formal software requirements specification
-│
-└── git-workflow.md
-    └── team Git and branch workflow
+├── SE - Software Design Specification.pdf
+├── SE - Test Plan.pdf
+└── guides/
+    ├── git-workflow.md
+    ├── CaLLP AWS Deployment Guide.pdf
+    ├── CaLLP AWS Application Version Quick Update Guide.pdf
+    ├── CaLLP Development Database Access.pdf
+    ├── CaLLP Database SQL File Management.pdf
+    ├── CaLLP Coding Standards.pdf
+    ├── SE - Programmer Manual.pdf
+    ├── SE - User Manual.pdf
+    └── _CaLLP Local Development and Testing Guide #U2014 Docker, MySQL, and Django.pdf
 ```
+
+See the [documentation index](../README.md#documentation) for direct links.
 
 ---
 
-## `.platform/`
+## `.platform/` and `.ebextensions/`
 
 Elastic Beanstalk platform configuration deployed with the application.
 
 ```text
 .platform/
-└── hooks/
-    └── postdeploy/
-        └── 01_configure_https.sh
-            └── provisions and configures HTTPS support for the
-                single-instance development environment
+├── hooks/prebuild/10_install_certbot.sh
+├── hooks/postdeploy/20_install_https_services.sh
+├── confighooks/postdeploy/20_restore_https.sh
+├── scripts/bootstrap_https.sh
+├── templates/20_callp_https.conf
+├── nginx/conf.d/
+└── systemd/
+
+.ebextensions/
+├── 10_web_security.config
+├── collectstatic.config
+└── staticfiles.config
 ```
 
-This configuration is intended to make the nginx and certificate setup
-reproducible when Elastic Beanstalk replaces the underlying EC2 instance.
+These files automate HTTPS bootstrap and renewal, nginx configuration, web
+security group ingress, and static-file collection and serving. The saved
+Elastic Beanstalk configuration is maintained under `infrastructure/elasticbeanstalk/`.
+See [Infrastructure](INFRASTRUCTURE.md) for deployment details.
 
 ---
 
@@ -173,102 +157,121 @@ config/
 
 ---
 
-## `frontend/`
+## Django Applications
 
-Contains the user-facing Django components that make up the CaLLP web
-interface.
-
-Rather than implementing the entire interface as a single monolithic Django
-application, frontend functionality is divided into modular components based
-on distinct areas of the website.
+The user-facing Django components are organized by functional responsibility.
+`config/urls.py` connects the application URL configurations.
 
 ```text
-frontend/
-├── account_page/
-│   └── account, profile, and related user-facing functionality
-│
-├── search_page/
-│   └── resource search and discovery interface
-│
-└── landing/
-    └── landing page and associated public-facing interface
+accounts/
+    └── registration forms and signup; Django authentication routes
+career_interests/
+    └── onboarding questionnaire, suggestions, and saved interests
+FooterPages/
+    └── about, contact, feedback, license, and user manual pages
+front_end/
+    └── landing page, collection search, web discovery presentation,
+        collection details, shared models, and resource visit service
+student_dashboard/
+    └── dashboard presentation, saved resources and collections,
+        learning progress, pathways, and gamification data
 ```
 
-Each component may be implemented as its own Django application where
-appropriate. A component can therefore maintain the templates, static assets,
-URL routing, views, tests, and other application code specific to that portion
-of the website.
-
-A typical frontend component may use a structure such as:
+Applications use Django views, templates, URL routing, models and static assets
+as appropriate. Shared CSS and JavaScript are maintained in `static/`, with
+application-specific assets also maintained within individual applications.
 
 ```text
-frontend/
-└── component_name/
-    ├── migrations/
-    │   └── Django-managed database schema migrations, when required
-    │
-    ├── static/
-    │   └── component-specific CSS, JavaScript, images, and other static assets
-    │
-    ├── templates/
-    │   └── component-specific Django HTML templates
-    │
-    ├── __init__.py
-    │   └── identifies the component as a Python package
-    │
-    ├── admin.py
-    │   └── Django administrative interface configuration, when required
-    │
-    ├── apps.py
-    │   └── Django application configuration
-    │
-    ├── models.py
-    │   └── component-specific data models, when required
-    │
-    ├── tests.py
-    │   └── component tests
-    │
-    ├── urls.py
-    │   └── component URL routing
-    │
-    └── views.py
-        └── request handling and presentation logic
+Browser
+   │
+   ▼
+config/urls.py
+   │
+   ├── /accounts/     → Django authentication / accounts
+   ├── /interests/    → career_interests
+   ├── /footer/       → FooterPages
+   ├── /              → front_end (collection search)
+   ├── /discover/     → front_end → resource_discovery
+   └── /dashboard/    → student_dashboard
 ```
-
-Not every frontend component is required to contain every file or directory
-shown above. Components should contain only the functionality they require.
-
-Shared frontend functionality should be factored into an appropriate shared
-location rather than duplicated between components as the frontend
-architecture develops.
-
-The exact frontend component structure will evolve as functionality is
-migrated from the original prototype and additional website areas are
-implemented.
 
 ---
 
 ## `resource_discovery/`
 
-Resource discovery functionality migrated from the original prototype.
+Resource discovery logic is separated from the user-facing search interface.
+It is a Python package consumed by `front_end`, not a separately installed
+Django application.
 
 ```text
 resource_discovery/
-└── ...
-    └── resource searching, filtering, metadata extraction, and related
-        discovery functionality
+├── discovery_filters.py
+│   └── filter normalization and discovery query construction
+├── search.py
+│   └── Brave Search requests, concurrent page inspection and result filtering
+├── resource_classifier.py
+│   └── pricing, resource type and difficulty classification
+├── resource_normalizer.py
+│   └── metadata cleanup and normalized resource records
+├── youtube_parser.py
+│   └── YouTube-specific metadata extraction
+├── profile_discovery.py
+│   └── discovery performance profiling
+└── test_discovery_regression.py
+    └── automated discovery regression tests
 ```
 
-`resource_discovery/` contains the underlying resource discovery functionality
-rather than the user-facing search interface. The corresponding presentation
-and interaction layer belongs in the appropriate component under `frontend/`,
-such as `frontend/search_page/`.
+```text
+Search query / filters
+    → Brave Search API
+    → concurrent candidate webpage inspection
+    → metadata extraction and classification
+    → normalization and result filtering
+    → Django template rendering
+```
 
-This separation allows resource discovery logic to evolve independently from
-the website interface that consumes it.
+Page inspection prefers publisher Open Graph titles with Brave result titles
+as a fallback. Descriptions use Open Graph, HTML metadata, structured data,
+or Brave result descriptions. YouTube pages have a dedicated metadata parser.
 
-This section should be expanded as the prototype functionality is migrated and
-its permanent module boundaries are established.
+Collection search uses the CaLLP database; web discovery searches external
+resources. The frontend retains previous search results in the Django session
+for restoration without repeating API requests. Web discovery results are not
+automatically persisted as catalog records by the search view.
+
+---
+
+## Database Architecture
+
+MySQL is used in both the AWS deployment and local development. The CaLLP
+schema is maintained in SQL, with unmanaged Django models (`managed = False`)
+in `front_end/models.py` and `student_dashboard/models.py`. Django migrations
+manage Django-owned tables, including authentication and sessions, rather than
+creating the unmanaged CaLLP schema.
+
+```text
+docker/mysql/
+├── 00_initialize.sh
+└── init/
+    ├── 01_schema_setup.sql
+    ├── 02_triggers.sql
+    ├── 03_seed_reserved_accounts.sql
+    ├── 04_views.sql
+    └── 05_populate.sql
+```
+
+The initialization script executes schema, triggers, reserved accounts,
+population, then views. The schema includes accounts, categories, resources,
+collections, interests, saved items, visits, resource progress, pathways,
+learning days, titles and XP transactions. The `pathway_progress_summary` view
+provides pathway progress data; resource completion is represented by
+`user_resource_progress`.
+
+`compose.yaml` provides a local MySQL 8.4.9 container with a persistent named
+volume and a loopback-only port binding. Django runs separately on the host.
+The SQL initialization runs when the MySQL data directory is first initialized.
+
+See [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf) and [Database SQL File Management](guides/CaLLP%20Database%20SQL%20File%20Management.pdf).
 
 ---
 
@@ -278,6 +281,9 @@ Repository-wide Django, deployment, dependency, and project configuration.
 
 ```text
 callp-app/
+├── compose.yaml
+│   └── local MySQL container configuration
+│
 ├── manage.py
 │   └── Django administrative command entry point
 │

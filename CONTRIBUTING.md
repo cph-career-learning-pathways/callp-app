@@ -2,7 +2,7 @@
 
 ## Workflow
 
-For commonly used Git commands, see [Git Workflow Command Reference](docs/git-workflow.md).
+For commonly used Git commands, see [Git Workflow Command Reference](docs/guides/git-workflow.md).
 
 1. Select or create an Issue in the repository.
 2. Assign the Issue and set its Labels, Type, Priority, and Target Date (at minimum).
@@ -17,13 +17,18 @@ For commonly used Git commands, see [Git Workflow Command Reference](docs/git-wo
 
 Do not commit or push development work directly to `main`.
 
+For setup and project conventions, see [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf),
+[Coding Standards](docs/guides/CaLLP%20Coding%20Standards.pdf), [Architecture](docs/ARCHITECTURE.md), and
+[Security Policy](SECURITY.md).
+
 ## Branches
 
 Before creating a branch:
 
 ```bash
+git fetch origin --prune
 git switch main
-git pull
+git merge --ff-only origin/main
 git switch -c <branch-name>
 ```
 
@@ -64,10 +69,14 @@ After the Pull Request is merged, delete the remote branch using GitHub's **Dele
 Then update your local repository:
 
 ```bash
+git fetch origin --prune
 git switch main
-git pull
+git merge --ff-only origin/main
 git branch -d <branch-name>
 ```
+
+After a squash merge, `git branch -d` may refuse to delete the branch. Verify
+the pull request was merged and no local work remains before deleting it manually.
 
 ## Definition of Done
 
