@@ -33,7 +33,7 @@ Update `main`:
 
 ```bash
 git switch main
-git pull
+git pull --ff-only
 ```
 
 Create and switch to a new branch:
@@ -151,7 +151,7 @@ Update local `main`:
 
 ```bash
 git switch main
-git pull
+git pull --ff-only
 ```
 
 Delete the completed local branch:

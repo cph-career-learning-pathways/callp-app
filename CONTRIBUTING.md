@@ -17,7 +17,7 @@ For commonly used Git commands, see [Git Workflow Command Reference](docs/guides
 
 Do not commit or push development work directly to `main`.
 
-For setup and project conventions, see [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf),
+For setup and project conventions, see [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%E2%80%94%20Docker%2C%20MySQL%2C%20and%20Django.pdf),
 [Coding Standards](docs/guides/CaLLP%20Coding%20Standards.pdf), [Architecture](docs/ARCHITECTURE.md), and
 [Security Policy](SECURITY.md).
 

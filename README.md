@@ -102,7 +102,7 @@ Project documentation is maintained in [`docs/`](docs/).
 - [AWS Application Version Quick Update Guide](docs/guides/CaLLP%20AWS%20Application%20Version%20Quick%20Update%20Guide.pdf)
 - [Development Database Access](docs/guides/CaLLP%20Development%20Database%20Access.pdf)
 - [Database SQL File Management](docs/guides/CaLLP%20Database%20SQL%20File%20Management.pdf)
-- [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
+- [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%E2%80%94%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
 - [Programmer Manual](docs/guides/SE%20-%20Programmer%20Manual.pdf)
 
 ### Development Process
@@ -171,7 +171,7 @@ MySQL container initializes the CaLLP schema and sample data from
 `docker/mysql/init/` on first initialization. Django migrations initialize
 Django-managed tables separately.
 
-Follow the [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf) for setup and testing.
+Follow the [Local Development and Testing Guide](docs/guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%E2%80%94%20Docker%2C%20MySQL%2C%20and%20Django.pdf) for setup and testing.
 Do not commit local credentials or use the shared AWS database for routine
 local tests.
 

@@ -98,7 +98,7 @@ docs/
     ├── CaLLP Coding Standards.pdf
     ├── SE - Programmer Manual.pdf
     ├── SE - User Manual.pdf
-    └── _CaLLP Local Development and Testing Guide #U2014 Docker, MySQL, and Django.pdf
+    └── _CaLLP Local Development and Testing Guide — Docker, MySQL, and Django.pdf
 ```
 
 See the [documentation index](../README.md#documentation) for direct links.
@@ -271,7 +271,7 @@ provides pathway progress data; resource completion is represented by
 volume and a loopback-only port binding. Django runs separately on the host.
 The SQL initialization runs when the MySQL data directory is first initialized.
 
-See [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf) and [Database SQL File Management](guides/CaLLP%20Database%20SQL%20File%20Management.pdf).
+See [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%E2%80%94%20Docker%2C%20MySQL%2C%20and%20Django.pdf) and [Database SQL File Management](guides/CaLLP%20Database%20SQL%20File%20Management.pdf).
 
 ---
 

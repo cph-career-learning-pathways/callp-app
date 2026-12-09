@@ -560,7 +560,7 @@ dumps containing application data.
 - [AWS Application Version Quick Update Guide](guides/CaLLP%20AWS%20Application%20Version%20Quick%20Update%20Guide.pdf)
 - [Development Database Access](guides/CaLLP%20Development%20Database%20Access.pdf)
 - [Database SQL File Management](guides/CaLLP%20Database%20SQL%20File%20Management.pdf)
-- [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%23U2014%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
+- [Local Development and Testing Guide](guides/_CaLLP%20Local%20Development%20and%20Testing%20Guide%20%E2%80%94%20Docker%2C%20MySQL%2C%20and%20Django.pdf)
 - [Git Workflow](guides/git-workflow.md)
 - [Documentation index](../README.md#documentation)
 
