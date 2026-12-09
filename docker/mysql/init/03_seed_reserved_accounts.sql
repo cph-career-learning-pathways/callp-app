@@ -5,11 +5,12 @@ MySQL VERSION
 Clay Cordary
 Last modified by: Roselie Freixas
 CS 458 - Software Engineering
-Version - v0.4
-Last Modified: 02-OCT-2026
+Version - v0.7
+Last Modified: 14-NOV-2026
 
-FILE 3 of 5: SEED RESERVED ACCOUNTS
+FILE 3 of 7: SEED RESERVED ACCOUNTS
 Inserts the three reserved system accounts into 'account' table.
+DASHBOARD (10-NOV-2026): no changes to reserved-account data.
 
 Run this AFTER 01_schema_setup.sql (requires account to exist).
 Re-running is safe only if none of the reserved acc_id values already exist.

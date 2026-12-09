@@ -5,10 +5,11 @@ MySQL VERSION
 Created by: Jerry Huang
 Last modified by: Roselie Freixas
 CS 458 - Software Engineering
-Version - v0.5
-Last Modified: 05-OCT-2026
+Version - v0.7
+Last Modified: 14-NOV-2026
 
-FILE 5 of 5: POPULATE TABLES
+FILE 5 of 7: POPULATE TABLES
+DASHBOARD / PATHWAY / GAMIFICATION: sample records added 10-NOV-2026.
 
 HARD RESET:
 This file rebuilds the schema, restores reserved accounts, and inserts
@@ -1016,6 +1017,13 @@ values ('00000009', '00000003', 'Hack The Box', 'hackthebox.com', 'trusted');
 insert into source (source_id, curator_id, source_name, source_domain, source_trust)
 values ('00000010', '00000003', 'TryHackMe', 'tryhackme.com', 'trusted');
 
+/* DASHBOARD / PATHWAY: publisher domains for free instructional resources. */
+insert into source (source_id, curator_id, source_name, source_domain, source_trust)
+values ('00000011', '00000000', 'Django Software Foundation', 'docs.djangoproject.com', 'trusted'),
+       ('00000012', '00000000', 'Microsoft Learn', 'learn.microsoft.com', 'trusted'),
+       ('00000013', '00000000', 'GitHub Skills', 'github.com', 'trusted'),
+       ('00000014', '00000000', 'GitHub Docs', 'docs.github.com', 'trusted');
+
 /* Price model population */
 insert into price_model (price_model_id, price_model_name)
 values ('00000001', 'free');
@@ -1163,6 +1171,30 @@ values
      5400, '00000004',
      JSON_OBJECT('pricing_test', 'one-time', 'duration_type', 'video'));
 
+/* DASHBOARD / PATHWAY: 15 user-selected free resources (10-NOV-2026).
+   Resource titles are descriptive where exact publisher metadata was not verified.
+   Exact publication dates and durations are intentionally left NULL.
+   Playlists are stored as one collection-format video resource each. */
+insert into career_resource
+    (resource_id, curator_id, source_id, resource_title, resource_url,
+     resource_type, resource_format, resource_snippet, price_model_id, other_metadata)
+values
+    ('00000012', '00000000', '00000007', '6 Steps to ACE your Job Interview (+ pep talk!)', 'https://www.youtube.com/watch?v=mmQcX6HpCGs', 'course', 'video', 'AdviceWithErin shares six practical steps for preparing for an interview.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000013', '00000000', '00000007', 'How to Introduce Yourself - and Get Hired', 'https://www.youtube.com/watch?v=d1yfb93beSI', 'course', 'video', 'TED presentation on introducing yourself effectively to prospective employers.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000014', '00000000', '00000007', 'Body Language Experts Break Down Job Interview Etiquette', 'https://www.youtube.com/watch?v=M2NFhwHyNhc', 'course', 'video', 'WIRED discussion of body language and interview etiquette.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000015', '00000000', '00000007', 'Become a Fullstack Developer from Scratch - Full Beginner Tutorial', 'https://www.youtube.com/watch?v=LzMnsfqjzkA', 'course', 'video', 'Project-based full-stack web development course including HTML, CSS and JavaScript.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000016', '00000000', '00000007', 'Python for Beginners with Hands-On Projects', 'https://www.youtube.com/watch?v=oDOw5tB3Udw', 'course', 'video', 'Hands-on Python fundamentals and programming exercises.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000017', '00000000', '00000011', 'Writing Your First Django App, Part 1', 'https://docs.djangoproject.com/en/6.1/intro/tutorial01/', 'course', 'webpage', 'Official Django 6.1 guided application tutorial, beginning with project setup.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000018', '00000000', '00000007', 'MySQL Course for Beginners', 'https://www.youtube.com/watch?v=uWkcxasFWzQ', 'course', 'video', 'freeCodeCamp introduction to MySQL queries, keys, tables and triggers.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000019', '00000000', '00000007', 'Relational Database Design - Full Course', 'https://www.youtube.com/watch?v=26ls5lNiijk', 'course', 'video', 'Relational database design, ER modeling, normalization and constraints.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000020', '00000000', '00000007', 'AWS Zero to Hero - AWS Simplified', 'https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze', 'collection', 'video', 'AWS training playlist relevant to cloud deployment and infrastructure.', '00000001', JSON_OBJECT('content_type', 'playlist')),
+    ('00000021', '00000000', '00000007', 'Django Project - Code a CRM App Tutorial', 'https://www.youtube.com/watch?v=t10QcFx7d5k', 'course', 'video', 'Hands-on Django CRM application project with database integration.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000022', '00000000', '00000007', 'GitHub for Beginners', 'https://www.youtube.com/playlist?list=PL0lo9MOBetEFcp4SCWinBdpml9B2U25-f', 'collection', 'video', 'GitHub beginner learning playlist for collaborative software development.', '00000001', JSON_OBJECT('content_type', 'playlist')),
+    ('00000023', '00000000', '00000007', 'Five Principles for Good Documentation', 'https://www.youtube.com/watch?v=H0GKczmzYzI', 'course', 'video', 'Bran van der Meer explains principles of effective technical documentation.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000024', '00000000', '00000012', 'Manage Your Work with GitHub Projects', 'https://learn.microsoft.com/en-us/training/modules/manage-work-github-projects/', 'course', 'webpage', 'Guided training in project boards, issue tracking and team work management.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000025', '00000000', '00000013', 'Review Pull Requests', 'https://github.com/skills/review-pull-requests', 'course', 'webpage', 'Interactive GitHub Skills exercise for reviewing pull requests.', '00000001', JSON_OBJECT('content_type', 'tutorial')),
+    ('00000026', '00000000', '00000014', 'Best Practices for Projects', 'https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/best-practices-for-projects', 'article', 'webpage', 'GitHub guidance on managing projects, issues, communication and automation.', '00000001', JSON_OBJECT('content_type', 'tutorial'));
+
 /* User-interest population
    Developer skill-interest scores are intentionally NULL.
    Sample Student uses 1 (not interested) through 5 (extremely interested) for skills. */
@@ -1204,6 +1236,16 @@ values ('00000003', '00000003', 'Recipes', 'Cook something delicious for yoursel
 insert into curated_collection (collection_id, curator_id, collection_name, collection_description)
 values ('00000004', '00000003', 'Foreign Languages', 'Connect with people around the world');
 
+/* DASHBOARD / PATHWAY: three public, reusable learning pathways.
+   The display order is recommended; users may complete resources in any order. */
+insert into curated_collection
+    (collection_id, curator_id, collection_name, collection_description,
+     collection_type, collection_visibility, completion_xp)
+values
+    ('00000005', '00000000', 'Job Search Preparation', 'Free videos on job interviews, professional introductions and interview etiquette.', 'pathway', 'public', 100),
+    ('00000006', '00000000', 'CaLLP Web App Development', 'Free web development, Python, Django, MySQL, relational design and AWS tutorials used in the CaLLP stack.', 'pathway', 'public', 100),
+    ('00000007', '00000000', 'Software Engineering and Project Management', 'Free GitHub training, technical documentation, project coordination and code review.', 'pathway', 'public', 100);
+
 /* Collection-resource population */
 insert into collection_resources (collection_id, resource_id, sort_order)
 values ('00000001', '00000004', 0);
@@ -1232,6 +1274,26 @@ values ('00000003', '00000004', 0);
 insert into collection_resources (collection_id, resource_id, sort_order)
 values ('00000004', '00000003', 0);
 
+/* DASHBOARD / PATHWAY: recommended display order for the three public pathways.
+   Users may complete any resource in any order. */
+insert into collection_resources (collection_id, resource_id, sort_order)
+values
+    ('00000005', '00000012', 0),
+    ('00000005', '00000013', 1),
+    ('00000005', '00000014', 2),
+    ('00000006', '00000015', 0),
+    ('00000006', '00000016', 1),
+    ('00000006', '00000017', 2),
+    ('00000006', '00000018', 3),
+    ('00000006', '00000019', 4),
+    ('00000006', '00000020', 5),
+    ('00000006', '00000021', 6),
+    ('00000007', '00000022', 0),
+    ('00000007', '00000023', 1),
+    ('00000007', '00000024', 2),
+    ('00000007', '00000025', 3),
+    ('00000007', '00000026', 4);
+
 /* Resource-category population */
 insert into resource_category (resource_id, category_id)
 values
@@ -1253,6 +1315,25 @@ values
     ('00000010', '03000061'),
     ('00000011', '02000035'),
     ('00000011', '03000073');
+
+/* DASHBOARD / PATHWAY: skill mappings for the 15 selected resources. */
+insert into resource_category (resource_id, category_id)
+values
+    ('00000012', '02000105'),
+    ('00000013', '02000105'),
+    ('00000014', '02000105'),
+    ('00000015', '02000050'),
+    ('00000016', '02000035'),
+    ('00000017', '02000130'),
+    ('00000018', '02000120'),
+    ('00000019', '02000056'),
+    ('00000020', '02000125'),
+    ('00000021', '02000130'),
+    ('00000022', '02000055'),
+    ('00000023', '02000006'),
+    ('00000024', '02000025'),
+    ('00000025', '02000053'),
+    ('00000026', '02000025');
 
 /* Resource-filter population */
 insert into resource_filter (resource_id, filter_id)
@@ -1284,6 +1365,71 @@ values
     /* Python Workshop */
     ('00000011', '00000001'),   /* Beginner */
     ('00000011', '00000005');   /* Instructor-Led */
+
+
+/*
+===============================================================================
+DASHBOARD / PATHWAY / GAMIFICATION TEST DATA (10-NOV-2026)
+Sample student 00000005; no production accounts or XP are modified here.
+===============================================================================
+*/
+
+/* Existing collection 00000002 becomes a private pathway for sample enrollment.
+   Resource ordering is recommended, never enforced. */
+update curated_collection
+set collection_type = 'pathway', collection_visibility = 'private',
+    completion_xp = 100
+where collection_id = '00000002';
+
+update career_resource set completion_xp = 25 where resource_id = '00000005';
+update career_resource set completion_xp = 50 where resource_id = '00000009';
+
+insert into saved_resource (acc_id, resource_id)
+values ('00000005', '00000005'), ('00000005', '00000009');
+
+insert into saved_collection (acc_id, collection_id)
+values ('00000005', '00000002');
+
+insert into resource_visit (acc_id, resource_id, visited_at)
+values ('00000005', '00000002', '2026-11-08 08:00:00'),
+       ('00000005', '00000005', '2026-11-08 12:00:00'),
+       ('00000005', '00000005', '2026-11-09 12:00:00'),
+       ('00000005', '00000009', '2026-11-10 12:00:00');
+
+insert into user_resource_progress
+(acc_id, resource_id, progress_status, percent_complete, started_at, completed_at)
+values ('00000005', '00000002', 'completed', 100, '2026-11-08 08:00:00', '2026-11-08 10:00:00'),
+       ('00000005', '00000005', 'completed', 100, '2026-11-08 12:00:00', '2026-11-09 12:00:00'),
+       ('00000005', '00000009', 'in_progress', 25, '2026-11-10 12:00:00', null);
+
+insert into user_pathway (acc_id, collection_id, pathway_status, started_at)
+values ('00000005', '00000002', 'in_progress', '2026-11-08 12:00:00');
+
+/* Shared titles match the initial titles seeded by migration file 06. */
+insert into title (title_name, title_description, unlock_type, min_xp)
+values ('Explorer', 'Beginning the learning journey', 'xp', 0),
+       ('Knowledge Seeker', 'Continuing to develop new skills', 'xp', 100),
+       ('Pathfinder', 'Building experience through learning', 'xp', 500);
+
+/* Test-only achievement title; not part of the shared initial title catalog. */
+insert into title (title_name, title_description, unlock_type, min_xp)
+values ('SQL Pathfinder', 'Awarded for a learning milestone', 'achievement', null);
+
+insert into user_gamification (acc_id, total_xp)
+values ('00000005', 25);
+
+insert into account_title (acc_id, title_id)
+select '00000005', title_id from title where title_name = 'Explorer';
+
+/* Resource 00000002 has completion_xp = 0; only resource 00000005 earns 25 XP. */
+insert into xp_transaction
+(acc_id, xp_amount, base_xp, multiplier, xp_reason, resource_id, event_key)
+values ('00000005', 25, 25, 1.00, 'resource_completion', '00000005',
+        'resource_completion:00000005:00000005');
+
+insert into learning_day (acc_id, activity_date)
+values ('00000005', '2026-11-08'), ('00000005', '2026-11-09'),
+       ('00000005', '2026-11-10');
 
 commit;
 
